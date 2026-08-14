@@ -9,6 +9,7 @@ import { MobilePlaylist } from "@/components/MobilePlaylist";
 import { MusicPlayer } from "@/components/MusicPlayer";
 import { LocalTime, TopControls } from "@/components/TopControls";
 import { InfoButton } from "@/components/InfoButton";
+import { LiveCount } from "@/components/LiveCount";
 import { useAudioPlayer } from "@/hooks/useAudioPlayer";
 
 export const Route = createFileRoute("/")({
@@ -62,8 +63,10 @@ function Index() {
       <CafeBackground playing={player.isPlaying} />
       <AmbientEffects active={player.isPlaying} />
 
-      <div className="absolute top-6 left-6 z-20 animate-rise-in sm:top-8 sm:left-8">
+      <div className="absolute top-6 left-6 z-20 animate-rise-in sm:top-8 sm:left-8 flex items-center gap-3">
         <LocalTime />
+        <span className="text-cream/25">·</span>
+        <LiveCount />
       </div>
       <div
         className="absolute top-5 right-5 z-20 animate-rise-in sm:top-7 sm:right-7"
