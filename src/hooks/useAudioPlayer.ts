@@ -3,7 +3,11 @@ import { songs, type Song } from "@/data/songs";
 
 export function useAudioPlayer() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [index, setIndex] = useState(0);
+  const firstPlayable = Math.max(
+    0,
+    songs.findIndex((s) => s.audio),
+  );
+  const [index, setIndex] = useState(firstPlayable);
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -78,8 +82,17 @@ export function useAudioPlayer() {
 
   const toggle = useCallback(() => (isPlaying ? pause() : play()), [isPlaying, pause, play]);
 
-  const next = useCallback(() => setIndex((i) => (i + 1) % songs.length), []);
-  const prev = useCallback(() => setIndex((i) => (i - 1 + songs.length) % songs.length), []);
+  const step = useCallback((dir: 1 | -1) => {
+    setIndex((i) => {
+      for (let n = 1; n <= songs.length; n++) {
+        const j = (i + dir * n + songs.length * n) % songs.length;
+        if (songs[j]?.audio) return j;
+      }
+      return i;
+    });
+  }, []);
+  const next = useCallback(() => step(1), [step]);
+  const prev = useCallback(() => step(-1), [step]);
 
   const select = useCallback(
     (i: number) => {
