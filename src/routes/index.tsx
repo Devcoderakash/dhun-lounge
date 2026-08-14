@@ -8,6 +8,7 @@ import { Playlist } from "@/components/Playlist";
 import { MobilePlaylist } from "@/components/MobilePlaylist";
 import { MusicPlayer } from "@/components/MusicPlayer";
 import { LocalTime, TopControls } from "@/components/TopControls";
+import { InfoButton } from "@/components/InfoButton";
 import { useAudioPlayer } from "@/hooks/useAudioPlayer";
 
 export const Route = createFileRoute("/")({
@@ -122,6 +123,8 @@ function Index() {
           <MobilePlaylist player={player} open={sheetOpen} onClose={() => setSheetOpen(false)} />
         </>
       )}
+
+      <InfoButton />
     </main>
   );
 }
