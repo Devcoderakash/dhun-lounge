@@ -24,7 +24,14 @@ export function useAudioPlayer() {
     audioRef.current = el;
     const onTime = () => setProgress(el.currentTime);
     const onMeta = () => setDuration(el.duration || 0);
-    const onEnd = () => setIndex((i) => (i + 1) % songs.length);
+    const onEnd = () =>
+      setIndex((i) => {
+        for (let n = 1; n <= songs.length; n++) {
+          const j = (i + n) % songs.length;
+          if (songs[j]?.audio) return j;
+        }
+        return i;
+      });
     el.addEventListener("timeupdate", onTime);
     el.addEventListener("loadedmetadata", onMeta);
     el.addEventListener("ended", onEnd);
