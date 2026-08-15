@@ -181,5 +181,13 @@ export const songs: Song[] = [
     audio: "/music/ilahi.mp3",
     cover: "/covers/ilahi.jpg",
     hue: 65,
+  },
+  {
+    id: "your-thoughts",
+    title: "Your Thoughts",
+    artist: "Nav Singh",
+    audio: "/music/your-thoughts.mp3",
+    cover: "/covers/your-thoughts.jpg",
+    hue: 70,
   }
 ];

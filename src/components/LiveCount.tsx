@@ -3,21 +3,30 @@ import { useEffect, useState, useRef } from "react";
 /**
  * Simulates a realistic live‑viewer count that fluctuates naturally.
  *
- * — Starts at a random base between 4 and 14
+ * — Starts at a fixed base on the server to avoid hydration mismatch,
+ *   then randomizes once mounted on the client.
  * — Every 3‑6 seconds the count drifts by ±1‑3
  * — Clamped so it never drops below 2 or rises above 30
  *
  * The result feels organic: a small café with a handful of listeners.
  */
 export function LiveCount() {
-  const [count, setCount] = useState(() => Math.floor(Math.random() * 11) + 4);
+  const [count, setCount] = useState(7);
   const countRef = useRef(count);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    setCount(Math.floor(Math.random() * 11) + 4);
+  }, []);
 
   useEffect(() => {
     countRef.current = count;
   }, [count]);
 
   useEffect(() => {
+    if (!mounted) return;
+
     const drift = () => {
       const delta = Math.floor(Math.random() * 3) + 1;
       const direction = Math.random() > 0.5 ? 1 : -1;
@@ -39,7 +48,7 @@ export function LiveCount() {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, []);
+  }, [mounted]);
 
   return (
     <span className="inline-flex items-center gap-1.5 text-[0.72rem] tracking-wide text-cream/55">
