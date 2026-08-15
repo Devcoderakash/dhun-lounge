@@ -185,7 +185,7 @@ export const songs: Song[] = [
   {
     id: "your-thoughts",
     title: "Your Thoughts",
-    artist: "Nav Singh",
+    artist: "Nav Singh, DaChamp & Arjan Gill",
     audio: "/music/your-thoughts.mp3",
     cover: "/covers/your-thoughts.jpg",
     hue: 70,
