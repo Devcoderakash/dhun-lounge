@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Song } from "@/data/songs";
 
 export function CoverArt({
@@ -13,6 +13,12 @@ export function CoverArt({
   round?: boolean;
 }) {
   const [imageError, setImageError] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    setImageError(false);
+    setLoaded(false);
+  }, [song.cover]);
 
   return (
     <div
@@ -28,13 +34,17 @@ export function CoverArt({
     >
       {song.cover && !imageError ? (
         <img
+          key={song.cover}
           src={song.cover}
           alt=""
-          className="absolute inset-0 h-full w-full object-cover"
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-out ${
+            loaded ? "opacity-100" : "opacity-0"
+          }`}
+          onLoad={() => setLoaded(true)}
           onError={() => setImageError(true)}
         />
       ) : (
-        <div className="flex h-full w-full items-center justify-center">
+        <div className="flex h-full w-full items-center justify-center animate-fade-in">
           <span
             className="font-display text-ivory/85"
             style={{ fontSize: Math.max(11, size * 0.36) }}
