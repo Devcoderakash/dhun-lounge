@@ -14,8 +14,21 @@ export function useAudioPlayer() {
   const [volume, setVolumeState] = useState(0.8);
   const [muted, setMuted] = useState(false);
   const [started, setStarted] = useState(false);
+  const [repeat, setRepeat] = useState<"off" | "all" | "one">("all");
+  const [shuffle, setShuffle] = useState(false);
 
   const current: Song = songs[index]!;
+
+  const repeatRef = useRef(repeat);
+  const shuffleRef = useRef(shuffle);
+  repeatRef.current = repeat;
+  shuffleRef.current = shuffle;
+
+  const pickRandom = (i: number) => {
+    const playable = songs.map((s, k) => (s.audio ? k : -1)).filter((k) => k >= 0 && k !== i);
+    if (!playable.length) return i;
+    return playable[Math.floor(Math.random() * playable.length)]!;
+  };
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -24,14 +37,24 @@ export function useAudioPlayer() {
     audioRef.current = el;
     const onTime = () => setProgress(el.currentTime);
     const onMeta = () => setDuration(el.duration || 0);
-    const onEnd = () =>
+    const onEnd = () => {
+      if (repeatRef.current === "one") {
+        el.currentTime = 0;
+        void el.play();
+        return;
+      }
       setIndex((i) => {
+        if (shuffleRef.current) return pickRandom(i);
         for (let n = 1; n <= songs.length; n++) {
           const j = (i + n) % songs.length;
-          if (songs[j]?.audio) return j;
+          if (songs[j]?.audio) {
+            if (j <= i && repeatRef.current === "off") return i;
+            return j;
+          }
         }
         return i;
       });
+    };
     el.addEventListener("timeupdate", onTime);
     el.addEventListener("loadedmetadata", onMeta);
     el.addEventListener("ended", onEnd);
@@ -91,6 +114,7 @@ export function useAudioPlayer() {
 
   const step = useCallback((dir: 1 | -1) => {
     setIndex((i) => {
+      if (shuffleRef.current) return pickRandom(i);
       for (let n = 1; n <= songs.length; n++) {
         const j = (i + dir * n + songs.length * n) % songs.length;
         if (songs[j]?.audio) return j;
@@ -136,6 +160,11 @@ export function useAudioPlayer() {
       volume,
       muted,
       started,
+      repeat,
+      shuffle,
+      cycleRepeat: () =>
+        setRepeat((r) => (r === "off" ? "all" : r === "all" ? "one" : "off")),
+      toggleShuffle: () => setShuffle((s) => !s),
       play,
       pause,
       toggle,
@@ -155,6 +184,8 @@ export function useAudioPlayer() {
       volume,
       muted,
       started,
+      repeat,
+      shuffle,
       play,
       pause,
       toggle,

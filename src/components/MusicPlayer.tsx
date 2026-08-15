@@ -1,5 +1,5 @@
 import { useCallback, useRef } from "react";
-import { Pause, Play, SkipBack, SkipForward } from "lucide-react";
+import { Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from "lucide-react";
 import { CoverArt } from "./CoverArt";
 import { formatTime, type AudioPlayer } from "@/hooks/useAudioPlayer";
 
@@ -62,6 +62,16 @@ export function MusicPlayer({ player }: { player: AudioPlayer }) {
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-1">
+        <button
+          type="button"
+          onClick={player.toggleShuffle}
+          aria-label="Shuffle"
+          aria-pressed={player.shuffle}
+          title={player.shuffle ? "Shuffle on" : "Shuffle off"}
+          className={`icon-btn p-2 transition-colors duration-300 ${player.shuffle ? "text-gold" : "text-cream/50"}`}
+        >
+          <Shuffle size={15} />
+        </button>
         <button type="button" onClick={player.prev} aria-label="Previous song" className="icon-btn p-2">
           <SkipBack size={16} />
         </button>
@@ -75,6 +85,15 @@ export function MusicPlayer({ player }: { player: AudioPlayer }) {
         </button>
         <button type="button" onClick={player.next} aria-label="Next song" className="icon-btn p-2">
           <SkipForward size={16} />
+        </button>
+        <button
+          type="button"
+          onClick={player.cycleRepeat}
+          aria-label={`Repeat: ${player.repeat}`}
+          title={player.repeat === "one" ? "Repeat one" : player.repeat === "all" ? "Repeat all" : "Repeat off"}
+          className={`icon-btn p-2 transition-colors duration-300 ${player.repeat === "off" ? "text-cream/50" : "text-gold"}`}
+        >
+          {player.repeat === "one" ? <Repeat1 size={15} /> : <Repeat size={15} />}
         </button>
       </div>
     </div>
